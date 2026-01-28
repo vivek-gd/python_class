@@ -1,0 +1,34 @@
+1. （@语法糖理解）写出下列代码运行结果，并改写为不使用@语法糖的版本
+foo
+used time:xxx
+```
+def get_time(func):
+    def wrapper():
+        func()
+        print("used time:xxx")
+    return wrapper
+
+def foo():
+    print("foo")
+
+foo()=get_time(foo)
+foo()
+
+2. （装饰器嵌套）写出下列代码运行结果，并说明理由
+f_b
+f_a
+1
+2
+f_c
+3
+
+3. （被装饰函数接收参数）写出下列代码运行结果，并改写为foo函数可以接受未知数个关键字参数的版本
+call function
+this is foo
+(1,2,3)
+
+4.  （装饰器接收参数）写出下列代码的运行结果
+hello!
+call function
+this is foo
+

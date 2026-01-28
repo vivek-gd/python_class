@@ -1,0 +1,85 @@
+# 淘宝商品比价
+import csv
+import random
+import time
+
+import requests
+import re
+
+
+
+def getHtmlText(url):
+    try:
+
+        r = requests.get(url, headers={
+            'authority': 's.taobao.com',
+            'accept': 'text/html,application/xhtml+xml,application/xml;q=0.9,image/webp,image/apng,*/*;q=0.8,application/signed-exchange;v=b3;q=0.9',
+            'accept-language': 'zh-CN,zh;q=0.9,en;q=0.8,en-GB;q=0.7,en-US;q=0.6',
+            'cache-control': 'max-age=0',
+            # Requests sorts cookies= alphabetically
+            'cookie': 't=d0c372d51027a59f4420eca5b4c352c8; cna=VtY2G7YZVXQCASeUMaESup4A; sgcookie=E100FdZRNvQ19%2FGa9EFyRQamtpuR2%2Fbdjl82M%2FY3vWPJhHIV3sFB9q29KLMjeVXUpuOFoSf55yprC%2BFdeQyDMJfSeF0BdfatBPJetcr7FXAHk3BxuPjTppVWZ%2FSr5omXzoAo; uc3=lg2=VFC%2FuZ9ayeYq2g%3D%3D&id2=UUphwo%2BPuQxHTo9s7w%3D%3D&nk2=F5RBwlh%2B%2Bshxvv5Y&vt3=F8dCv4SuhoeAxqVsa3Q%3D; lgc=tb4793228307; uc4=nk4=0%40FY4KpzxadMM3JvU%2Fi3W94fEP2vohN1Q%3D&id4=0%40U2grGReaDzBxM4NGmuI8h7fNaFgu3B3c; tracknick=tb4793228307; _cc_=VFC%2FuZ9ajQ%3D%3D; enc=1AJk8tnX7qFy%2FK5814zQ6xAqSkjkcLOZyFdIkQkspJ0y2fqHJdT3xrBA%2BaUSPLA%2B1WxbcfiLyv%2BCiiB9cSTvyqBphA0YWenjSuHcVvNUONM%3D; xlly_s=1; _m_h5_tk=2055caddb8b0619c23239cc700e79212_1665340617261; _m_h5_tk_enc=430c8dc71610bc57d4a4cec77cfff849; mt=ci=-1_0; thw=cn; JSESSIONID=0C825695360FB10364C96C7AA6289F4B; tfstk=cJElB016ezu7HujLG7i5YHbT4HbAZGLrNkr80TLyyzMiz4ZViqY27HQPnj51ae1..; l=eBEy-65eTbzEJi1zBOfwourza77OSIRAguPzaNbMiOCPOFCp5Mu5W6P8pTL9C3GVh6UHR3JmWBf9BeYBqCvan5U62j-la_kmn; isg=BBkZNg6rnsx_U0Jdo8lEaK-vKAXzpg1YWXGdizvOlcC_QjnUg_YdKIdYRAY0eqWQ',
+            'referer': 'https://s.taobao.com/search?q=',
+            'sec-ch-ua': '"Chromium";v="106", "Microsoft Edge";v="106", "Not;A=Brand";v="99"',
+            'sec-ch-ua-mobile': '?0',
+            'sec-ch-ua-platform': '"Windows"',
+            'sec-fetch-dest': 'document',
+            'sec-fetch-mode': 'navigate',
+            'sec-fetch-site': 'same-origin',
+            'sec-fetch-user': '?1',
+            'upgrade-insecure-requests': '1',
+            'user-agent': 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/106.0.0.0 Safari/537.36 Edg/106.0.1370.37',
+              })
+        r.raise_for_status()
+        r.encoding = r.apparent_encoding
+
+        return r.text
+    except:
+        print("爬取失败")
+        return ""
+
+
+def parsePage(ilist, html):
+    try:
+        plt = re.findall(r'\"view_price\":\"\d+\.\d*\"', html)
+        tlt = re.findall(r'\"raw_title\":\".*?\"', html)
+        # print(tlt)
+        print(len(plt))
+        for i in range(len(plt)):
+            price = eval(plt[i].split('\"')[3])
+            title = tlt[i].split('\"')[3]
+            ilist.append([title, price])
+        # print(list)
+    except:
+        print("解析出错")
+
+
+def printGoodsList(ilist, num):
+    print("=====================================================================================================")
+    tplt = "{0:<3}\t{1:<30}\t{2:>6}"
+    print(tplt.format("序号", "商品名称", "价格"))
+    count = 0
+    for g in ilist:
+        count += 1
+        if count <= num:
+            print(tplt.format(count, g[0], g[1]))
+    print("=====================================================================================================")
+
+
+def main():
+    goods = "蜂蜜"
+    depth = 5
+    start_url = "https://s.taobao.com/search?q=" + goods
+    infoList = []
+    num = 200
+    for i in range(depth):
+        try:
+            url = start_url + '$S=' + str(44 * i)
+            html = getHtmlText(url)
+            parsePage(infoList, html)
+        except:
+            continue
+
+    printGoodsList(infoList, num)
+
+
+main()

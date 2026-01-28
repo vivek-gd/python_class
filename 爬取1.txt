@@ -1,0 +1,55 @@
+import json
+import re
+import time
+import random
+import requests
+
+import pprint
+import csv
+with open('taobao2.csv','w',encoding='ANSI',newline='') as filename:
+    csvwriter = csv.DictWriter(filename,fieldnames=['标题','价格','店铺名称','购买人数','地点','商品详情页','店铺链接','图片链接'])
+    csvwriter.writeheader()
+    for page in range(1,6):
+        print(f'===正在爬取第{page}页===')
+        url=f'https://s.taobao.com/search?q=%E8%9C%82%E8%9C%9C&imgfile=&js=1&stats_click=search_radio_all%3A1&initiative_id=staobaoz_20221008&ie=utf8&bcoffset=4&ntoffset=4&p4ppushleft=2%2C48&s={page * 44}'
+        time.sleep(random.randint(1,4))
+
+
+        headers={
+            'authority': 's.taobao.com',
+            'accept': 'text/html,application/xhtml+xml,application/xml;q=0.9,image/webp,image/apng,*/*;q=0.8,application/signed-exchange;v=b3;q=0.9',
+            'accept-language': 'zh-CN,zh;q=0.9,en;q=0.8,en-GB;q=0.7,en-US;q=0.6',
+            'cache-control': 'max-age=0',
+            # Requests sorts cookies= alphabetically
+            'cookie': 't=d0c372d51027a59f4420eca5b4c352c8; _samesite_flag_=true; cookie2=1b1e62957ce4e930d844752d6e0c444e; _tb_token_=e37d3765ede58; cna=VtY2G7YZVXQCASeUMaESup4A; sgcookie=E100FdZRNvQ19%2FGa9EFyRQamtpuR2%2Fbdjl82M%2FY3vWPJhHIV3sFB9q29KLMjeVXUpuOFoSf55yprC%2BFdeQyDMJfSeF0BdfatBPJetcr7FXAHk3BxuPjTppVWZ%2FSr5omXzoAo; uc3=lg2=VFC%2FuZ9ayeYq2g%3D%3D&id2=UUphwo%2BPuQxHTo9s7w%3D%3D&nk2=F5RBwlh%2B%2Bshxvv5Y&vt3=F8dCv4SuhoeAxqVsa3Q%3D; csg=7b73ab5f; lgc=tb4793228307; cancelledSubSites=empty; dnk=tb4793228307; skt=96985a44885fbf30; existShop=MTY2NTIxMDI0MA%3D%3D; uc4=nk4=0%40FY4KpzxadMM3JvU%2Fi3W94fEP2vohN1Q%3D&id4=0%40U2grGReaDzBxM4NGmuI8h7fNaFgu3B3c; tracknick=tb4793228307; _cc_=VFC%2FuZ9ajQ%3D%3D; enc=1AJk8tnX7qFy%2FK5814zQ6xAqSkjkcLOZyFdIkQkspJ0y2fqHJdT3xrBA%2BaUSPLA%2B1WxbcfiLyv%2BCiiB9cSTvyqBphA0YWenjSuHcVvNUONM%3D; xlly_s=1; _m_h5_tk=2055caddb8b0619c23239cc700e79212_1665340617261; _m_h5_tk_enc=430c8dc71610bc57d4a4cec77cfff849; uc1=existShop=false&pas=0&cookie14=UoeyC73nbFyfgw%3D%3D&cookie16=Vq8l%2BKCLySLZMFWHxqs8fwqnEw%3D%3D&cookie21=VT5L2FSpczFp; mt=ci=-1_0; thw=cn; alitrackid=link.csdn.net; lastalitrackid=link.csdn.net; JSESSIONID=877C06F12791693DAC9208BEF9A805D0; tfstk=cPvPBRwlZYHyGqtKWtXe3jvmHNBRZLLH5-SdZVeZFsF0ti1lil4dmPHF0GE4-_f..; l=eBEy-65eTbzEJaeDBOfwourza77OSIRAguPzaNbMiOCPO51p5JSNW6PV5kT9C3GVh6PwR3JmWB4kBeYBqS24n5U62j-la_kmn; isg=BKWlkp3VKubopk65H42QFNsztGHf4ll0DX2RrKeKYVzrvsUwbzJpRDPcSCLIvnEs',
+            'referer': 'https://s.taobao.com/search?q=%E7%AF%AE%E7%90%83',
+            'sec-ch-ua': '"Chromium";v="106", "Microsoft Edge";v="106", "Not;A=Brand";v="99"',
+            'sec-ch-ua-mobile': '?0',
+            'sec-ch-ua-platform': '"Windows"',
+            'sec-fetch-dest': 'document',
+            'sec-fetch-mode': 'navigate',
+            'sec-fetch-site': 'same-origin',
+            'sec-fetch-user': '?1',
+            'upgrade-insecure-requests': '1',
+            'user-agent': 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/106.0.0.0 Safari/537.36 Edg/106.0.1370.34',
+        }
+
+        response = requests.get(url=url, headers=headers)
+        #print(response.text)
+        html_data= re.findall('g_page_config = (.*);',response.text)[0]
+        json_data =json.loads(html_data)
+        # pprint.pprint(json_data)
+        data = json_data['mods']['itemlist']['data']['auctions']
+        for index in data :
+            dict = {'标题':index['raw_title'],
+                    '价格': index['view_price'],
+                    '店铺名称':index['nick'],
+                    '购买人数':index['view_sales'],
+                    '地点':index['item_loc'],
+                    '商品详情页':index['detail_url'],
+                    '店铺链接':index['shopLink'],
+                    '图片链接':index['pic_url']
+                   }
+            csvwriter.writerow(dict)
+            print(dict)
+
